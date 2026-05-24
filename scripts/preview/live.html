@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CanBrief — Live API Preview</title>
+<style>
+  :root {
+    --bg-canvas: #FFFFFF;
+    --bg-elevated: #F2F2F7;
+    --text-primary: #1C1C1E;
+    --text-secondary: rgba(60,60,67,0.60);
+    --text-tertiary: rgba(60,60,67,0.30);
+    --accent: #D32F2F;
+    --separator: rgba(60,60,67,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-canvas: #000;
+      --bg-elevated: #1C1C1E;
+      --text-primary: #F2F2F7;
+      --text-secondary: rgba(235,235,245,0.60);
+      --text-tertiary: rgba(235,235,245,0.30);
+      --accent: #FF6B6B;
+      --separator: rgba(84,84,88,0.60);
+    }
+  }
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: none; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--text-primary); }
+  .device { width: 100%; max-width: 420px; height: 100vh; margin: 0 auto; background: var(--bg-canvas); overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; }
+  .device::-webkit-scrollbar { display: none; }
+  .card { height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; background: var(--bg-canvas); border-bottom: 1px solid var(--separator); }
+  .hero { width: 100%; height: 220px; background: var(--bg-elevated) center/cover no-repeat; flex-shrink: 0; position: relative; }
+  .hero .topic { position: absolute; top: 14px; left: 14px; background: rgba(0,0,0,0.55); color: #fff; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 8px; border-radius: 4px; backdrop-filter: blur(8px); }
+  .body { flex: 1; display: flex; flex-direction: column; padding: 20px; gap: 16px; min-height: 0; }
+  .headline { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.23; color: var(--text-primary); margin: 0; }
+  .summary { font-size: 17px; line-height: 1.45; color: var(--text-secondary); margin: 0; flex: 1; }
+  .divider { height: 1px; background: var(--separator); }
+  .footer { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+  .footer .source-name { font-weight: 500; color: var(--text-primary); }
+  .footer .swipe-hint { margin-left: auto; font-size: 11px; color: var(--text-tertiary); }
+  .meta { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #6f6; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 12px; z-index: 10; backdrop-filter: blur(8px); }
+  .error { color: #f66; }
+  a.original { color: var(--accent); text-decoration: none; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="meta" id="meta">connecting to http://localhost:8000…</div>
+  <div class="device" id="device"></div>
+<script>
+const API = 'http://localhost:8000/api/v1/cards?limit=20';
+async function load() {
+  const device = document.getElementById('device');
+  const meta = document.getElementById('meta');
+  try {
+    const t0 = performance.now();
+    const r = await fetch(API);
+    const ms = Math.round(performance.now() - t0);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    meta.textContent = `LIVE · ${data.items.length} cards · ${ms}ms`;
+    device.innerHTML = data.items.map(renderCard).join('');
+  } catch (e) {
+    meta.innerHTML = `<span class="error">API offline: ${e.message}</span>`;
+    device.innerHTML = `<div style="padding:40px;text-align:center;color:#888"><h2>API not reachable</h2><p>Start the backend:</p><code style="background:#222;padding:6px 10px;border-radius:4px">make api</code></div>`;
+  }
+}
+function renderCard(c) {
+  const hero = c.image_url
+    ? `<div class="hero" style="background-image:url('${esc(c.image_url)}')"><span class="topic">${esc(c.category)}</span></div>`
+    : `<div class="hero"><span class="topic">${esc(c.category)}</span></div>`;
+  return `<article class="card">
+    ${hero}
+    <div class="body">
+      <h1 class="headline">${esc(c.headline)}</h1>
+      <p class="summary">${esc(c.summary_body)}</p>
+      <div class="divider"></div>
+      <div class="footer">
+        <span class="source-name">${esc(c.source.name)}</span>
+        <span>·</span>
+        <span>${timeAgo(c.published_at)}</span>
+        <a class="original" href="${esc(c.original_url)}" target="_blank" rel="noopener">read →</a>
+        <span class="swipe-hint">↙ swipe to read</span>
+      </div>
+    </div>
+  </article>`;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function timeAgo(iso) {
+  const sec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 60) return `${sec}s ago`;
+  if (sec < 3600) return `${Math.floor(sec/60)}m ago`;
+  if (sec < 86400) return `${Math.floor(sec/3600)}h ago`;
+  return `${Math.floor(sec/86400)}d ago`;
+}
+load();
+</script>
+</body>
+</html>

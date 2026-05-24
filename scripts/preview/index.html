@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CanBrief — Preview</title>
+<style>
+  :root {
+    --bg-canvas: #FFFFFF;
+    --bg-elevated: #F2F2F7;
+    --text-primary: #1C1C1E;
+    --text-secondary: rgba(60,60,67,0.60);
+    --text-tertiary: rgba(60,60,67,0.30);
+    --accent: #D32F2F;
+    --separator: rgba(60,60,67,0.18);
+    --pass: #34C759;
+    --fail: #FF453A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-canvas: #000000;
+      --bg-elevated: #1C1C1E;
+      --text-primary: #F2F2F7;
+      --text-secondary: rgba(235,235,245,0.60);
+      --text-tertiary: rgba(235,235,245,0.30);
+      --accent: #FF6B6B;
+      --separator: rgba(84,84,88,0.60);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overscroll-behavior: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    color: var(--text-primary);
+  }
+
+  /* Phone-sized container so it looks like the iOS app */
+  .device {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    margin: 0 auto;
+    background: var(--bg-canvas);
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    position: relative;
+  }
+  .device::-webkit-scrollbar { display: none; }
+
+  .card {
+    height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .hero {
+    width: 100%;
+    height: 220px;
+    background: var(--bg-elevated) center/cover no-repeat;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .hero .topic {
+    position: absolute;
+    top: 14px; left: 14px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    backdrop-filter: blur(8px);
+  }
+  .hero .badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+  .badge.pass { background: rgba(52, 199, 89, 0.85); }
+  .badge.fail { background: rgba(255, 69, 58, 0.85); }
+
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    min-height: 0;
+  }
+  .headline {
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.23;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  .summary {
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    margin: 0;
+    flex: 1;
+  }
+  .divider { height: 1px; background: var(--separator); }
+  .footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .footer img.logo {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg-elevated);
+    object-fit: cover;
+  }
+  .footer .source-name { font-weight: 500; color: var(--text-primary); }
+  .footer .swipe-hint {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.1px;
+  }
+  .failures {
+    font-size: 11px;
+    color: var(--fail);
+    padding: 8px 10px;
+    background: rgba(255, 69, 58, 0.08);
+    border-radius: 6px;
+    line-height: 1.4;
+  }
+
+  .empty {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .empty h2 { color: var(--text-primary); margin: 0; font-size: 22px; font-weight: 700; }
+  .empty code { background: var(--bg-elevated); padding: 4px 8px; border-radius: 4px; font-size: 13px; }
+
+  .gen-meta {
+    position: fixed;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    background: rgba(0,0,0,0.4);
+    padding: 4px 10px;
+    border-radius: 12px;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+</style>
+</head>
+<body>
+  <div class="gen-meta" id="meta">Loading…</div>
+  <div class="device" id="device"></div>
+
+<script>
+async function load() {
+  const device = document.getElementById('device');
+  const meta = document.getElementById('meta');
+  try {
+    const res = await fetch('./feed.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('feed.json missing');
+    const data = await res.json();
+    const cards = data.cards || [];
+    if (cards.length === 0) throw new Error('no cards');
+
+    meta.textContent = `${cards.length} cards · generated ${new Date(data.generated_at).toLocaleTimeString()}`;
+
+    device.innerHTML = cards.map(renderCard).join('');
+  } catch (e) {
+    device.innerHTML = renderEmpty(e.message);
+    meta.textContent = '';
+  }
+}
+
+function renderCard(c) {
+  const passed = c.compliance_passed && c.tone_passed;
+  const badge = passed
+    ? '<span class="badge pass">Ready</span>'
+    : '<span class="badge fail">Draft</span>';
+  const failures = passed ? '' : `<div class="failures">${[...(c.compliance_failures||[]), ...(c.tone_failures||[])].join(' · ')}</div>`;
+
+  const hero = c.image_url
+    ? `<div class="hero" style="background-image: url('${escAttr(c.image_url)}')">`
+    : `<div class="hero">`;
+
+  return `
+  <article class="card" data-id="${c.id}">
+    ${hero}
+      <span class="topic">${c.topic}</span>
+      ${badge}
+    </div>
+    <div class="body">
+      <h1 class="headline">${esc(c.headline)}</h1>
+      <p class="summary">${esc(c.body)}</p>
+      ${failures}
+      <div class="divider"></div>
+      <div class="footer">
+        <img class="logo" src="${escAttr(c.source_logo || '')}" alt="" onerror="this.style.visibility='hidden'"/>
+        <span class="source-name">${esc(c.source_name)}</span>
+        <span>·</span>
+        <span>${timeAgo(c.published_at)}</span>
+        <span class="swipe-hint">↙ swipe to read</span>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderEmpty(reason) {
+  return `<div class="empty">
+    <h2>No feed yet</h2>
+    <p>Generate cards from the agent pipeline:</p>
+    <code>python scripts/build_demo_feed.py 5</code>
+    <p style="margin-top:8px;font-size:12px;opacity:.7">(${esc(reason)})</p>
+  </div>`;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+function timeAgo(iso) {
+  const sec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (sec < 60) return `${sec}s ago`;
+  if (sec < 3600) return `${Math.floor(sec/60)}m ago`;
+  if (sec < 86400) return `${Math.floor(sec/3600)}h ago`;
+  return `${Math.floor(sec/86400)}d ago`;
+}
+load();
+</script>
+</body>
+</html>

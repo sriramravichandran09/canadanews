@@ -1,0 +1,69 @@
+{
+  "cards": [
+    {
+      "id": "bdd4064e-7419-4446-b2e5-44f51c29fccb",
+      "headline": "Argonauts defeat Tiger-Cats in exhibition game",
+      "body": "Sam Hicks scored two touchdowns as the Toronto Argonauts beat the Hamilton Tiger-Cats 20-10 on Saturday. Hicks ran for 25 yards and scored in the second half, with Toronto outscoring Hamilton 20-3. The Argos had seven penalties for 73 yards, according to game statistics, and will face Hamilton again on Friday.",
+      "word_count": 51,
+      "image_url": "https://globalnews.ca/wp-content/uploads/2026/05/a53ce2aba84317623446c2d7beecfdec99f127d1506fc019f59e9a9ca49c136c.jpg?quality=65&strip=all&w=720&h=379&crop=1",
+      "original_url": "https://globalnews.ca/news/11862004/hicks-scores-two-tds-as-argos-bounce-tiger-cats/",
+      "source_name": "Global News",
+      "source_logo": "https://globalnews.ca/favicon.ico",
+      "topic": "general",
+      "published_at": "2026-05-24T03:57:58.981211+00:00",
+      "compliance_passed": true,
+      "compliance_failures": [],
+      "tone_passed": true,
+      "tone_failures": []
+    },
+    {
+      "id": "55ea2481-ac0f-4d33-80b5-d34e88844ec8",
+      "headline": "Gunshots reported near White House grounds",
+      "body": "US officials confirmed shots were fired outside the White House Saturday, prompting a lockdown. The US Secret Service returned fire, killing the suspect, and one bystander was struck. According to FBI Director Kash Patel, the FBI is supporting the Secret Service and will update the public as more information becomes available.",
+      "word_count": 51,
+      "image_url": "https://globalnews.ca/wp-content/uploads/2026/05/550c67c72adcc03f0fa01f7ffbb71c2344a0c9554ce65d6f567275240c7f5c66.jpg?quality=65&strip=all&w=720&h=379&crop=1",
+      "original_url": "https://globalnews.ca/news/11861980/gunshots-reported-white-house/",
+      "source_name": "Global News",
+      "source_logo": "https://globalnews.ca/favicon.ico",
+      "topic": "general",
+      "published_at": "2026-05-24T03:57:59.064595+00:00",
+      "compliance_passed": true,
+      "compliance_failures": [],
+      "tone_passed": true,
+      "tone_failures": []
+    },
+    {
+      "id": "98900f3e-1285-497b-b867-58ac2cfddf41",
+      "headline": "Korean submarine docks in B.C. for joint exercise",
+      "body": "A Korean submarine arrived in Victoria for a joint exercise with the Canadian Navy as Ottawa nears a decision on a historic submarine procurement contract. Hanwha, the submarine's maker, is a finalist alongside Germany's TKMS, with a decision expected soon. According to Rear-Admiral David Patchell, the navy aims to grow its submariner force to 1,000 to operate the new fleet.",
+      "word_count": 60,
+      "image_url": "https://www.theglobeandmail.com/resizer/v2/CNR2MN5REZHQ5PWTOWG6DZ65DQ.JPG?auth=b04f6f5b11b35b6b573ea0b7cc10e3cf5f6bae6b9416d0a2950d63ae2a5bcadd&width=1200&height=800&quality=80&smart=true",
+      "original_url": "https://www.theglobeandmail.com/canada/article-korea-submarine-esquimalt-dosan-ahn-changho-navy-procurement/",
+      "source_name": "The Globe and Mail",
+      "source_logo": "https://www.theglobeandmail.com/favicon.ico",
+      "topic": "general",
+      "published_at": "2026-05-24T03:57:59.117543+00:00",
+      "compliance_passed": true,
+      "compliance_failures": [],
+      "tone_passed": true,
+      "tone_failures": []
+    },
+    {
+      "id": "342e3915-6f0d-4be7-86e3-b75f643bd0b6",
+      "headline": "Canadians from Gaza flotilla return home",
+      "body": "Nine Canadians detained by Israeli forces after attempting to break the Gaza blockade are returning to Canada. According to Foreign Affairs Minister Anita Anand, they suffered abuse in custody and received medical care in Turkey. Israeli officials have denied the allegations, as Global Affairs Canada condemned the mistreatment.",
+      "word_count": 48,
+      "image_url": "https://www.theglobeandmail.com/resizer/v2/5NOWEMLR6VGS5GDISY7NEU73FE.jpg?auth=152980ad336584b4f7f3397d7eb0c17ba279a4ed60883a3754dfe2564a310190&width=1200&height=800&quality=80&smart=true",
+      "original_url": "https://www.theglobeandmail.com/canada/article-canadians-from-gaza-flotilla-to-return-to-canada-after-detainment-by/",
+      "source_name": "The Globe and Mail",
+      "source_logo": "https://www.theglobeandmail.com/favicon.ico",
+      "topic": "general",
+      "published_at": "2026-05-24T03:57:59.319976+00:00",
+      "compliance_passed": true,
+      "compliance_failures": [],
+      "tone_passed": true,
+      "tone_failures": []
+    }
+  ],
+  "generated_at": "2026-05-24T03:58:00.610885+00:00"
+}
