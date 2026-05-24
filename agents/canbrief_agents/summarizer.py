@@ -1,9 +1,12 @@
-"""A5 — Summarizer Agent. Rewrites source into a 55-65 word neutral summary."""
+"""A5 — Summarizer Agent. Rewrites source into a 55-65 word neutral summary.
 
-from anthropic import AsyncAnthropic
+Provider-agnostic: uses whichever LLMClient the factory returns (gemini, anthropic, …).
+"""
 
-from canbrief_agents.config import get_settings
+import json
+
 from canbrief_agents.contracts import DraftCard, EnrichedArticle, GeoScope, Topic
+from canbrief_agents.llm import get_client, get_summarizer_model
 
 _SYSTEM_PROMPT = """You are an expert, completely objective Canadian journalist.
 Your task is to rewrite the provided raw news article into a micro-summary card.
@@ -26,19 +29,17 @@ _TOPIC_FRAGMENTS: dict[Topic, str] = {
 
 
 async def summarize(article: EnrichedArticle) -> DraftCard:
-    settings = get_settings()
-    client = AsyncAnthropic(api_key=settings.anthropic_api_key)
     src = article.cluster.primary
     system = _SYSTEM_PROMPT + _TOPIC_FRAGMENTS.get(src.topic, "")
+    model = get_summarizer_model()
 
-    msg = await client.messages.create(
-        model=settings.summarizer_model,
-        max_tokens=600,
+    resp = await get_client().complete_json(
         system=system,
-        messages=[{"role": "user", "content": f"Title: {src.title}\n\n{src.body_text}"}],
+        user=f"Title: {src.title}\n\n{src.body_text}",
+        model=model,
+        max_tokens=600,
     )
-    import json
-    payload = json.loads(msg.content[0].text)
+    payload = json.loads(resp.text)
     body = payload["body"]
     return DraftCard(
         master_event_id=article.cluster.master_event_id,
@@ -49,6 +50,6 @@ async def summarize(article: EnrichedArticle) -> DraftCard:
         geo_scope=GeoScope.national,
         source_ref=src,
         image_url=article.final_image_url,
-        llm_model=settings.summarizer_model,
-        llm_trace_id=msg.id,
+        llm_model=resp.model,
+        llm_trace_id=resp.trace_id,
     )
