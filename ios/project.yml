@@ -1,0 +1,37 @@
+# XcodeGen spec for CanBrief iOS app.
+# Regenerate the .xcodeproj with:  xcodegen generate
+name: CanBrief
+options:
+  bundleIdPrefix: ca.canbrief
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    INFOPLIST_FILE: CanBriefApp/Info.plist
+
+targets:
+  CanBrief:
+    type: application
+    platform: iOS
+    sources:
+      - path: CanBriefApp
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ca.canbrief.app
+        INFOPLIST_FILE: CanBriefApp/Info.plist
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        TARGETED_DEVICE_FAMILY: "1"   # iPhone only
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES

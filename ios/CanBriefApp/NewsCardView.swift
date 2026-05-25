@@ -8,24 +8,48 @@ struct NewsCardView: View {
     private let swipeLeftThreshold: CGFloat = -90
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            hero.frame(height: 220).clipped()
+        VStack(spacing: 0) {
+            hero
+                .frame(maxWidth: .infinity)
+                .frame(height: 260)
+                .clipped()
+                .overlay(alignment: .topLeading) {
+                    Text(card.category.uppercased())
+                        .font(.system(size: 11, weight: .semibold))
+                        .tracking(0.6)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(.ultraThinMaterial.opacity(0.6)))
+                        .padding(.horizontal, 16).padding(.top, 60)
+                }
+
             VStack(alignment: .leading, spacing: 16) {
                 Text(card.headline)
                     .font(.system(size: 26, weight: .bold))
                     .tracking(-0.4)
                     .foregroundStyle(.primary)
                     .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 Text(card.summary)
                     .font(.system(size: 17))
                     .lineSpacing(7)
                     .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 Spacer(minLength: 0)
+
                 Divider()
+
                 footer
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 36)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
         .offset(x: dragOffset.width)
         .opacity(1 - Double(min(abs(dragOffset.width) / 400, 0.4)))
@@ -39,31 +63,52 @@ struct NewsCardView: View {
         if let url = card.imageURL {
             AsyncImage(url: url) { phase in
                 switch phase {
-                case .success(let img): img.resizable().scaledToFill()
-                default: Color(.tertiarySystemFill)
+                case .success(let img):
+                    img.resizable().aspectRatio(contentMode: .fill)
+                default:
+                    LinearGradient(
+                        colors: [Color(.tertiarySystemFill), Color(.secondarySystemBackground)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing
+                    )
                 }
             }
         } else {
-            Color(.tertiarySystemFill)
+            LinearGradient(
+                colors: [Color.red.opacity(0.25), Color.orange.opacity(0.15)],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            )
         }
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Circle().fill(Color.gray.opacity(0.2)).frame(width: 18, height: 18)
-            Text(card.source.name).font(.system(size: 13, weight: .medium))
+            Circle()
+                .fill(Color(red: 0.83, green: 0.18, blue: 0.18))
+                .frame(width: 22, height: 22)
+                .overlay(
+                    Text(String(card.source.name.prefix(1)))
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.white)
+                )
+            Text(card.source.name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.primary)
             Text("·").foregroundStyle(.secondary)
-            Text(card.publishedAt, style: .relative).font(.system(size: 13)).foregroundStyle(.secondary)
+            Text(card.publishedAt, style: .relative)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
             Spacer()
-            Label("swipe to read", systemImage: "arrow.left")
-                .font(.system(size: 11)).foregroundStyle(.tertiary).labelStyle(.titleAndIcon)
+            Label("read", systemImage: "arrow.left")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Color(red: 0.83, green: 0.18, blue: 0.18))
+                .labelStyle(.titleAndIcon)
         }
     }
 
     private var drag: some Gesture {
         DragGesture()
             .onChanged { v in
-                if abs(v.translation.width) > abs(v.translation.height) {
+                if abs(v.translation.width) > abs(v.translation.height) * 1.5 {
                     dragOffset = CGSize(width: min(0, v.translation.width), height: 0)
                 }
             }
